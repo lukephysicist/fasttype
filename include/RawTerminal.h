@@ -1,0 +1,38 @@
+#pragma once
+#include <termios.h>
+#include <vector>
+#include "Canvas.h"
+
+std::string to_utf8(char32_t cp);
+
+class RawTerminal {
+  termios _old_settings{};
+  termios _new_settings{};
+
+  int _width{ 80 };
+  int _height{ 24 };
+  std::vector<TerminalChar> _front{};
+
+public:
+  std::vector<TerminalChar> _back{};
+  RawTerminal();
+  ~RawTerminal();
+
+  void refresh_dims();
+  void display();
+
+  int width() const { return _width; }
+  int height() const { return _height; }
+  size_t screen_size() const { return static_cast<size_t>(_width * _height); }
+  Canvas canvas();
+
+  RawTerminal(RawTerminal&) = delete;
+  RawTerminal& operator=(RawTerminal&) = delete;
+  RawTerminal(RawTerminal&&) = delete;
+};
+
+void append_to_string(
+    const TerminalChar&, std::string&, int& text_color, int& background_color
+);
+
+std::string to_utf8(char32_t cp);

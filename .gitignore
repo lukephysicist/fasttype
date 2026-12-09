@@ -1,0 +1,6 @@
+
+build-debug/*
+!build-debug/.gitkeep
+
+build-release/*
+!build-release/.gitkeep
