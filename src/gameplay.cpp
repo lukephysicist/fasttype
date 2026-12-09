@@ -10,6 +10,7 @@
 #include <sys/poll.h>
 #include <termios.h>
 #include <unistd.h>
+#include "data.h"
 
 std::optional<char> get_single_input() {
   int c;
@@ -189,4 +190,6 @@ void run_enter_excerpt(RawTerminal& terminal) {
       input.push_back(*keystroke);
     }
   }
+  clean_excerpt(input);
+  write_excerpt_to_db(input);
 }
