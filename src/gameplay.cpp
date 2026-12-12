@@ -19,6 +19,13 @@ bool char_is_non_eot_control_code(char c) {
   }
   return c < 32;
 }
+bool char_is_prohibited_control_code(char c) {
+  if (c == App::Constants::ESCAPE) {
+    return false;
+  }
+  return char_is_non_eot_control_code(c);
+}
+
 bool char_is_spatial_control_code(char c) {
   switch (c) {
   case '\t':
@@ -42,6 +49,14 @@ std::optional<std::string> get_input() {
     return std::nullopt;
   }
   std::string out{ buff, static_cast<size_t>(bytes) };
+  if (out.size() == 1) {
+    char c{ out[0] };
+    if (c != '\n' && char_is_prohibited_control_code(c)) {
+      return std::nullopt;
+    }
+    return out;
+  }
+
   std::replace_if(out.begin(), out.end(), char_is_spatial_control_code, ' ');
   std::erase_if(out, char_is_non_eot_control_code);
 
@@ -49,18 +64,14 @@ std::optional<std::string> get_input() {
 }
 
 std::optional<char> get_single_input() {
-  int c;
-  ssize_t bytes{ read(STDIN_FILENO, &c, 2) };
-  if (bytes == -1 ||
-      (c != '\n' && char_is_non_eot_control_code(static_cast<char>(c)))) {
+  char c;
+  ssize_t bytes{ read(STDIN_FILENO, &c, 1) };
+  if (bytes == -1 || (c != '\n' && char_is_prohibited_control_code(c))) {
     take_resize_flag();
     return std::nullopt;
   }
-  if (bytes > 1) {
-    tcflush(STDIN_FILENO, TCIFLUSH);
-    return get_single_input();
-  }
-  return static_cast<char>(c);
+  tcflush(STDIN_FILENO, TCIFLUSH);
+  return c;
 }
 
 bool stdin_contains_data() {
@@ -170,7 +181,8 @@ void run_fasttype_session(std::string_view excerpt, RawTerminal& terminal) {
   wrong.reserve(15);
 
   size_t current_idx{ 0 };
-  while (current_idx < excerpt.size()) {
+  bool early_exit{ false };
+  while (current_idx < excerpt.size() && !early_exit) {
     ExcerptLines lines{ split_excerpt(terminal, excerpt) };
     Display::render_screen_from_excerpt(terminal, lines, current_idx, wrong);
     terminal.display();
@@ -183,16 +195,23 @@ void run_fasttype_session(std::string_view excerpt, RawTerminal& terminal) {
     }
     bool present_mistake{ !wrong.empty() };
 
-    if (*input == App::Constants::BACKSPACE) { // backspace
+    switch (*input) {
+    case App::Constants::BACKSPACE:
       if (present_mistake) {
         wrong.pop_back();
       } else if (current_idx != 0) {
         --current_idx;
       }
-    } else if (present_mistake || current_char != *input) {
-      wrong.push_back(*input);
-    } else {
-      ++current_idx;
+      break;
+    case App::Constants::ESCAPE:
+      early_exit = true;
+      break;
+    default:
+      if (present_mistake || current_char != *input) {
+        wrong.push_back(*input);
+      } else {
+        ++current_idx;
+      }
     }
   }
 }
@@ -207,24 +226,33 @@ void run_enter_excerpt(RawTerminal& terminal) {
     Display::render_excerpt_creation_screen(terminal, lines);
     terminal.display();
 
-    std::optional<char> keystroke{ get_single_input() };
-    if (!keystroke) {
+    std::optional<std::string> possible_user_input{ get_input() };
+    if (!possible_user_input) {
       terminal.refresh_dims();
       continue;
     }
-    switch (*keystroke) {
+    std::string& current_user_input{ *possible_user_input };
+    if (current_user_input.size() > 1) {
+      input.append(current_user_input);
+      continue;
+    }
+    char single_character_input{ current_user_input[0] };
+    switch (single_character_input) {
     case App::Constants::BACKSPACE:
       if (!input.empty()) {
         input.pop_back();
       }
       break;
     case '\n':
-    case '\x1B':
       break_loop = true;
+      break;
+    case App::Constants::ESCAPE:
+      break_loop = true;
+      input.clear();
       break;
     default:
       if (input.size() < App::Constants::MAX_EXCERPT_LENGTH) {
-        input.push_back(*keystroke);
+        input.push_back(single_character_input);
       }
     }
   }

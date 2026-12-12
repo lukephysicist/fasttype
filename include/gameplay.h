@@ -11,6 +11,7 @@
 
 class CtrlCInterrupt : std::exception {};
 
+bool char_is_prohibited_control_code(char c);
 bool char_is_non_eot_control_code(char c);
 bool char_is_spatial_control_code(char c);
 std::optional<char> get_single_input();
