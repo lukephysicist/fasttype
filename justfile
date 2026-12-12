@@ -6,7 +6,8 @@ configure target="debug":
     cmake -S . -B "build-{{target}}" \
     -G Ninja \
     -DCMAKE_BUILD_TYPE={{target}} \
-    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+    -DCMAKE_CXX_COMPILER=g++-16
 
     ln -sfn "build-{{target}}/compile_commands.json" compile_commands.json
 

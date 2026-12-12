@@ -1,3 +1,4 @@
 build-debug/
 build-release/
 compile_commands.json
+log.txt

@@ -13,9 +13,11 @@ RawTerminal::RawTerminal() : _old_settings{}, _new_settings{} {
   _new_settings = _old_settings;
 
   _new_settings.c_lflag &=
-      ~(static_cast<ui32>(ECHO) | static_cast<ui32>(ICANON));
+      ~(static_cast<ui32>(ECHO) | static_cast<ui32>(ICANON) |
+        static_cast<ui32>(ISIG));
   // _new_settings.c_oflag &= ~(static_cast<ui32>(OPOST));
   _new_settings.c_cc[VTIME] = 0;
+  _new_settings.c_cc[VMIN] = 1;
   _new_settings.c_cc[VMIN] = 1;
 
   tcsetattr(STDIN_FILENO, TCSAFLUSH, &_new_settings);
@@ -102,17 +104,14 @@ std::string to_utf8(char32_t cp) {
   result.reserve(10);
   if (cp < 0x80) {
     result += static_cast<char>(cp);
-  }
-  else if (cp < 0x800) {
+  } else if (cp < 0x800) {
     result += static_cast<char>(0xC0 | (cp >> 6));
     result += static_cast<char>(0x80 | (cp & 0x3F));
-  }
-  else if (cp < 0x10000) {
+  } else if (cp < 0x10000) {
     result += static_cast<char>(0xE0 | (cp >> 12));
     result += static_cast<char>(0x80 | ((cp >> 6) & 0x3F));
     result += static_cast<char>(0x80 | (cp & 0x3F));
-  }
-  else {
+  } else {
     result += static_cast<char>(0xF0 | (cp >> 18));
     result += static_cast<char>(0x80 | ((cp >> 12) & 0x3F));
     result += static_cast<char>(0x80 | ((cp >> 6) & 0x3F));

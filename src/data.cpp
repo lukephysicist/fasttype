@@ -4,11 +4,11 @@
 #include <SQLiteCpp/Statement.h>
 
 std::filesystem::path data_dir() {
-  const char *xdg{std::getenv("XDG_DATA_HOME")};
+  const char* xdg{ std::getenv("XDG_DATA_HOME") };
   if (xdg && *xdg) {
     return std::filesystem::path(xdg) / "fasttype";
   };
-  const char *home{std::getenv("HOME")};
+  const char* home{ std::getenv("HOME") };
   if (home && *home) {
     return std::filesystem::path(home) / ".local" / "share" / "fasttype";
   };
@@ -17,8 +17,8 @@ std::filesystem::path data_dir() {
 }
 
 SQLite::Database init_db(std::filesystem::path data_dir) {
-  SQLite::Database db{(data_dir / "fasttype.db").string(),
-                      SQLite::OPEN_READWRITE | SQLite::OPEN_CREATE};
+  SQLite::Database db{ (data_dir / "fasttype.db").string(),
+                       SQLite::OPEN_READWRITE | SQLite::OPEN_CREATE };
 
   db.exec(R"(
     CREATE TABLE IF NOT EXISTS entries (
@@ -44,7 +44,7 @@ SQLite::Database init_db(std::filesystem::path data_dir) {
   return db;
 }
 
-void clean_excerpt(std::string &str) {
+void clean_excerpt(std::string& str) {
   size_t i{};
   while ((i = str.find('\n')) != std::string::npos) {
     str.replace(i, 1, " ");
@@ -54,7 +54,7 @@ void clean_excerpt(std::string &str) {
   }
 
   int spaces_to_strip_from_beginning{};
-  for (auto it{str.begin()}; it != str.end(); ++it) {
+  for (auto it{ str.begin() }; it != str.end(); ++it) {
     if (*it != ' ') {
       break;
     }
@@ -63,7 +63,7 @@ void clean_excerpt(std::string &str) {
   str.erase(str.begin(), str.begin() + spaces_to_strip_from_beginning);
 
   int spaces_to_strip_from_end{};
-  for (auto it{str.rbegin()}; it != str.rend(); ++it) {
+  for (auto it{ str.rbegin() }; it != str.rend(); ++it) {
     if (*it != ' ') {
       break;
     }
@@ -72,21 +72,26 @@ void clean_excerpt(std::string &str) {
   str.erase(str.end() - spaces_to_strip_from_end, str.end());
 }
 
-void write_excerpt_to_db(const std::string &str) {
-  SQLite::Database db{(data_dir() / "fasttype.db").string(),
-                      SQLite::OPEN_READWRITE};
+void write_excerpt_to_db(const std::string& str) {
+  if (str.empty()) {
+    return;
+  }
 
-  SQLite::Statement insert{db, "INSERT INTO entries (text) VALUES (?)"};
+  SQLite::Database db{ (data_dir() / "fasttype.db").string(),
+                       SQLite::OPEN_READWRITE };
+
+  SQLite::Statement insert{ db, "INSERT INTO entries (text) VALUES (?)" };
   insert.bindNoCopy(1, str);
   insert.exec();
 }
 
 std::string random_excerpt_from_db(std::filesystem::path data_dir) {
-  SQLite::Database db{(data_dir / "fasttype.db").string(),
-                      SQLite::OPEN_READONLY};
+  SQLite::Database db{ (data_dir / "fasttype.db").string(),
+                       SQLite::OPEN_READONLY };
 
   SQLite::Statement query{
-      db, "SELECT text from entries ORDER BY RANDOM() LIMIT 1;"};
+    db, "SELECT text from entries ORDER BY RANDOM() LIMIT 1;"
+  };
   if (query.executeStep()) {
     return query.getColumn(0).getString();
   }
