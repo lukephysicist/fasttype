@@ -1,4 +1,5 @@
 project := "fasttype"
+db := "fasttype.db"
 
 
 configure target="debug":
@@ -15,3 +16,7 @@ build target="debug":
 
 run target="debug": (build target)
     "./build-{{target}}/fasttype"
+
+
+query-db:
+    sqlite3 "$HOME/.local/share/{{project}}/{{db}}"
