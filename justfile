@@ -1,0 +1,17 @@
+project := "fasttype"
+
+
+configure target="debug":
+    cmake -S . -B "build-{{target}}" \
+    -G Ninja \
+    -DCMAKE_BUILD_TYPE={{target}} \
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+
+    ln -s
+
+build target="debug":
+    cmake --build "build-{{target}}"
+
+
+run target="debug": (build target)
+    "./build-{{target}}/fasttype"
