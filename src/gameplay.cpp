@@ -1,20 +1,20 @@
 #include "Canvas.h"
 #include "RawTerminal.h"
 #include "constants.h"
+#include "data.h"
 #include "render.h"
 #include <cerrno>
 #include <gameplay.h>
 #include <optional>
-#include <string>
 #include <poll.h>
+#include <string>
 #include <sys/poll.h>
 #include <termios.h>
 #include <unistd.h>
-#include "data.h"
 
 std::optional<char> get_single_input() {
   int c;
-  ssize_t bytes{ read(STDIN_FILENO, &c, 2) };
+  ssize_t bytes{read(STDIN_FILENO, &c, 2)};
   if (bytes == -1 && errno == EINTR && take_resize_flag()) {
     return std::nullopt;
   }
@@ -29,20 +29,20 @@ bool stdin_contains_data() {
   pfd.fd = STDIN_FILENO;
   pfd.events = POLLIN;
 
-  int res{ poll(&pfd, 1, 0) };
+  int res{poll(&pfd, 1, 0)};
 
   return res > 0 && (pfd.revents & POLLIN);
 }
 
-App::MenuSelection run_menu_selection(RawTerminal& terminal) {
-  int selected_menu_item{ 0 };
-  bool break_loop{ false };
+App::MenuSelection run_menu_selection(RawTerminal &terminal) {
+  int selected_menu_item{0};
+  bool break_loop{false};
 
   while (!break_loop) {
-    Canvas c{ terminal.canvas() };
+    Canvas c{terminal.canvas()};
     Display::render_menu(c, selected_menu_item);
     terminal.display();
-    std::optional<char> input{ get_single_input() };
+    std::optional<char> input{get_single_input()};
     if (!input) {
       terminal.refresh_dims();
       continue;
@@ -51,16 +51,14 @@ App::MenuSelection run_menu_selection(RawTerminal& terminal) {
     case 'k':
       if (selected_menu_item == 0) {
         selected_menu_item = App::menu_selection_items.size() - 1;
-      }
-      else {
+      } else {
         --selected_menu_item;
       }
       break;
     case 'j':
       if (selected_menu_item == App::menu_selection_items.size() - 1) {
         selected_menu_item = 0;
-      }
-      else {
+      } else {
         ++selected_menu_item;
       }
       break;
@@ -72,24 +70,23 @@ App::MenuSelection run_menu_selection(RawTerminal& terminal) {
   return static_cast<App::MenuSelection>(selected_menu_item);
 }
 
-ExcerptLines split_excerpt(RawTerminal& terminal, std::string_view excerpt) {
+ExcerptLines split_excerpt(RawTerminal &terminal, std::string_view excerpt) {
   ExcerptLines out{};
 
-  const int box_width{ static_cast<int>(
-      terminal.width() * Display::Constants::EXCERPT_BOX_PCT_OF_SCREEN
-  ) };
-  constexpr int box_thinkness{ 1 };
-  const int usable{ box_width - Display::Constants::EXCERPT_BOX_PADDING * 2 -
-                    box_thinkness };
+  const int box_width{static_cast<int>(
+      terminal.width() * Display::Constants::EXCERPT_BOX_PCT_OF_SCREEN)};
+  constexpr int box_thinkness{1};
+  const int usable{box_width - Display::Constants::EXCERPT_BOX_PADDING * 2 -
+                   box_thinkness};
   if (usable <= 0) {
     return out;
   }
-  const size_t max_width{ static_cast<size_t>(usable) };
+  const size_t max_width{static_cast<size_t>(usable)};
 
   std::string line;
   line.reserve(max_width);
 
-  size_t pos{ 0 };
+  size_t pos{0};
   while (pos < excerpt.size()) {
     while (pos < excerpt.size() && excerpt[pos] == ' ') {
       ++pos;
@@ -98,15 +95,15 @@ ExcerptLines split_excerpt(RawTerminal& terminal, std::string_view excerpt) {
       break;
     }
 
-    size_t end{ excerpt.find(' ', pos) };
+    size_t end{excerpt.find(' ', pos)};
     if (end == std::string_view::npos)
       end = excerpt.size();
 
-    std::string_view word{ excerpt.substr(pos, end - pos) };
+    std::string_view word{excerpt.substr(pos, end - pos)};
     pos = end;
 
-    const size_t needed{ line.empty() ? word.size()
-                                      : line.size() + 1 + word.size() };
+    const size_t needed{line.empty() ? word.size()
+                                     : line.size() + 1 + word.size()};
     if (needed > max_width && !line.empty()) {
       out.push_back(std::move(line));
       line.clear();
@@ -128,52 +125,49 @@ ExcerptLines split_excerpt(RawTerminal& terminal, std::string_view excerpt) {
   return out;
 }
 
-void run_fasttype_session(std::string_view excerpt, RawTerminal& terminal) {
+void run_fasttype_session(std::string_view excerpt, RawTerminal &terminal) {
   std::string wrong{};
   wrong.reserve(15);
 
-  size_t current_idx{ 0 };
-  ExcerptLines lines{ split_excerpt(terminal, excerpt) };
+  size_t current_idx{0};
   while (current_idx < excerpt.size()) {
+    ExcerptLines lines{split_excerpt(terminal, excerpt)};
     Display::render_screen_from_excerpt(terminal, lines, current_idx, wrong);
     terminal.display();
 
-    const char current_char{ excerpt[current_idx] };
-    std::optional<char> input{ get_single_input() };
+    const char current_char{excerpt[current_idx]};
+    std::optional<char> input{get_single_input()};
     if (!input) {
       terminal.refresh_dims();
       continue;
     }
-    bool present_mistake{ !wrong.empty() };
+    bool present_mistake{!wrong.empty()};
 
     if (*input == App::Constants::BACKSPACE) { // backspace
       if (present_mistake) {
         wrong.pop_back();
-      }
-      else if (current_idx != 0) {
+      } else if (current_idx != 0) {
         --current_idx;
       }
-    }
-    else if (present_mistake || current_char != *input) {
+    } else if (present_mistake || current_char != *input) {
       wrong.push_back(*input);
-    }
-    else {
+    } else {
       ++current_idx;
     }
   }
 }
 
-void run_enter_excerpt(RawTerminal& terminal) {
+void run_enter_excerpt(RawTerminal &terminal) {
   std::string input{};
   input.reserve(App::Constants::MAX_EXCERPT_LENGTH);
 
-  bool break_loop{ false };
+  bool break_loop{false};
   while (!break_loop) {
-    ExcerptLines lines{ split_excerpt(terminal, input) };
+    ExcerptLines lines{split_excerpt(terminal, input)};
     Display::render_excerpt_creation_screen(terminal, lines);
     terminal.display();
 
-    std::optional<char> keystroke{ get_single_input() };
+    std::optional<char> keystroke{get_single_input()};
     if (!keystroke) {
       terminal.refresh_dims();
       continue;
@@ -182,11 +176,9 @@ void run_enter_excerpt(RawTerminal& terminal) {
       if (!input.empty()) {
         input.pop_back();
       }
-    }
-    else if (*keystroke == '\n' && !stdin_contains_data()) {
+    } else if (*keystroke == '\n' && !stdin_contains_data()) {
       break_loop = true;
-    }
-    else if (input.size() < App::Constants::MAX_EXCERPT_LENGTH) {
+    } else if (input.size() < App::Constants::MAX_EXCERPT_LENGTH) {
       input.push_back(*keystroke);
     }
   }

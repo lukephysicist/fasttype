@@ -7,7 +7,7 @@ configure target="debug":
     -DCMAKE_BUILD_TYPE={{target}} \
     -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
-    ln -s
+    ln -sfn "build-{{target}}/compile_commands.json" compile_commands.json
 
 build target="debug":
     cmake --build "build-{{target}}"
