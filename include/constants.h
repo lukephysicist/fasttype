@@ -24,9 +24,6 @@ static constexpr double EXCERPT_BOX_PCT_OF_SCREEN{.40};
 
 namespace App {
 namespace Constants {
-static constexpr std::string_view QUOTE_FILEPATH{
-    // "/home/ldwengler/repos/fasttype/quote.txt"
-    "/Users/lucaswengler/repos/fasttype/quote.txt"};
 
 static constexpr size_t MAX_EXCERPT_LENGTH{750};
 static const std::string EXCERPT_CREATION_INSTRUCTIONS{std::format(
@@ -34,6 +31,12 @@ static const std::string EXCERPT_CREATION_INSTRUCTIONS{std::format(
     MAX_EXCERPT_LENGTH)};
 
 static constexpr char BACKSPACE{127};
+
+static constexpr std::string_view no_entries_or_fail_text{
+    "Either there are no fasttype entries or the fetch for an entry failed. As "
+    "such, you are now typing this lovely piece of text. No typing speed or "
+    "accuracy data will be stored. Amor fati, carpe "
+    "diem, we da best music."};
 
 } // namespace Constants
 
@@ -47,7 +50,7 @@ enum MenuSelection {
 
 static constexpr std::array<std::string_view, 3> menu_selection_items{{
     "Fasttype",
-    "Enter Excerpt",
+    "Create Entry",
     "Exit",
 }};
 

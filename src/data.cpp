@@ -1,14 +1,14 @@
 #include "data.h"
 #include "SQLiteCpp/Database.h"
+#include "constants.h"
 #include <SQLiteCpp/Statement.h>
-#include <string_view>
 
 std::filesystem::path data_dir() {
-  const char* xdg{ std::getenv("XDG_DATA_HOME") };
+  const char *xdg{std::getenv("XDG_DATA_HOME")};
   if (xdg && *xdg) {
     return std::filesystem::path(xdg) / "fasttype";
   };
-  const char* home{ std::getenv("HOME") };
+  const char *home{std::getenv("HOME")};
   if (home && *home) {
     return std::filesystem::path(home) / ".local" / "share" / "fasttype";
   };
@@ -17,11 +17,11 @@ std::filesystem::path data_dir() {
 }
 
 SQLite::Database init_db(std::filesystem::path data_dir) {
-  SQLite::Database db{ (data_dir / "fasttype.db").string(),
-                       SQLite::OPEN_READWRITE | SQLite::OPEN_CREATE };
+  SQLite::Database db{(data_dir / "fasttype.db").string(),
+                      SQLite::OPEN_READWRITE | SQLite::OPEN_CREATE};
 
   db.exec(R"(
-    CREATE TABLE IF NOT EXISTS excerpts (
+    CREATE TABLE IF NOT EXISTS entries (
       id          INTEGER PRIMARY KEY AUTOINCREMENT,
       text        TEXT    NOT NULL,
       entered_ts  TEXT    NOT NULL DEFAULT (datetime('now'))
@@ -31,20 +31,20 @@ SQLite::Database init_db(std::filesystem::path data_dir) {
   db.exec(R"(
     CREATE TABLE IF NOT EXISTS runs (
       id          INTEGER PRIMARY KEY AUTOINCREMENT,
-      excerpt_id  INTEGER,
+      entry_id  INTEGER,
       finished_ts TEXT    NOT NULL DEFAULT (datetime('now')),
       wpm         REAL    NOT NULL,
       accuracy    REAL    NOT NULL,
       duration_ms INTEGER NOT NULL,
 
-    FOREIGN KEY (excerpt_id) REFERENCES excerpts(id)
+    FOREIGN KEY (entry_id) REFERENCES excerpts(id)
     )
   )");
 
   return db;
 }
 
-void clean_excerpt(std::string& str) {
+void clean_excerpt(std::string &str) {
   size_t i{};
   while ((i = str.find('\n')) != std::string::npos) {
     str.replace(i, 1, " ");
@@ -54,7 +54,7 @@ void clean_excerpt(std::string& str) {
   }
 
   int spaces_to_strip_from_beginning{};
-  for (auto it{ str.begin() }; it != str.end(); ++it) {
+  for (auto it{str.begin()}; it != str.end(); ++it) {
     if (*it != ' ') {
       break;
     }
@@ -63,7 +63,7 @@ void clean_excerpt(std::string& str) {
   str.erase(str.begin(), str.begin() + spaces_to_strip_from_beginning);
 
   int spaces_to_strip_from_end{};
-  for (auto it{ str.rbegin() }; it != str.rend(); ++it) {
+  for (auto it{str.rbegin()}; it != str.rend(); ++it) {
     if (*it != ' ') {
       break;
     }
@@ -72,11 +72,24 @@ void clean_excerpt(std::string& str) {
   str.erase(str.end() - spaces_to_strip_from_end, str.end());
 }
 
-void write_excerpt_to_db(const std::string& str) {
-  SQLite::Database db{ (data_dir() / "fasttype.db").string(),
-                       SQLite::OPEN_READWRITE };
+void write_excerpt_to_db(const std::string &str) {
+  SQLite::Database db{(data_dir() / "fasttype.db").string(),
+                      SQLite::OPEN_READWRITE};
 
-  SQLite::Statement insert(db, "INSERT INTO excerpts (text) VALUES (?)");
+  SQLite::Statement insert{db, "INSERT INTO entries (text) VALUES (?)"};
   insert.bindNoCopy(1, str);
   insert.exec();
+}
+
+std::string random_excerpt_from_db(std::filesystem::path data_dir) {
+  SQLite::Database db{(data_dir / "fasttype.db").string(),
+                      SQLite::OPEN_READONLY};
+
+  SQLite::Statement query{
+      db, "SELECT text from entries ORDER BY RANDOM() LIMIT 1;"};
+  if (query.executeStep()) {
+    return query.getColumn(0).getString();
+  }
+
+  return std::string(App::Constants::no_entries_or_fail_text);
 }
