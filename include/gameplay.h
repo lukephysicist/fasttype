@@ -1,5 +1,6 @@
 #pragma once
 #include "RawTerminal.h"
+#include "data.h"
 #include <Canvas.h>
 #include <constants.h>
 #include <exception>
@@ -21,5 +22,5 @@ bool stdin_contains_data();
 App::MenuSelection run_menu_selection(RawTerminal& terminal);
 ExcerptLines split_excerpt(RawTerminal& terminal, std::string_view excerpt);
 
-void run_fasttype_session(std::string_view excerpt, RawTerminal& terminal);
+void run_fasttype_session(const TextEntry&, RawTerminal& terminal);
 void run_enter_excerpt(RawTerminal&);

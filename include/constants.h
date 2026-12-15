@@ -34,12 +34,15 @@ static const std::string EXCERPT_CREATION_INSTRUCTIONS{ std::format(
 static constexpr char BACKSPACE{ 127 };
 static constexpr char ESCAPE{ 27 };
 
-static constexpr std::string_view no_entries_or_fail_text{
+static constexpr std::string_view default_entry{
   "Either there are no fasttype entries or the fetch for an entry failed. As "
-  "such, you are now typing this lovely piece of text. No typing speed or "
-  "accuracy data will be stored. Amor fati, carpe "
+  "such, you are now typing this lovely piece of text. May beautiful songs "
+  "warm your heart, may strong relationships mend your pain, may your powerful "
+  "will leave your mark in its wake. Amor fati, carpe "
   "diem, we da best music."
 };
+
+static constexpr int default_entry_word_count{ 54 };
 
 } // namespace Constants
 

@@ -7,6 +7,8 @@ config target="debug":
     -G Ninja \
     -DCMAKE_BUILD_TYPE={{target}} \
     -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+    -DCMAKE_C_COMPILER="gcc-16" \
+    -DCMAKE_CXX_COMPILER="g++-16" \
 
     ln -sfn "build-{{target}}/compile_commands.json" compile_commands.json
 

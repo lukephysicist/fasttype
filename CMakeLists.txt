@@ -15,7 +15,7 @@ set(SQLITECPP_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(
     SQLiteCpp
     GIT_REPOSITORY https://github.com/SRombauts/SQLiteCpp.git
-    GIT_TAG 3.4.0
+    GIT_TAG 7302cd30b853e2d3d4f2ae1456b01180d068681e
     SYSTEM
 )
 FetchContent_MakeAvailable(SQLiteCpp)

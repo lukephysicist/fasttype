@@ -4,6 +4,7 @@
 #include "data.h"
 #include "render.h"
 #include "resize.h"
+#include <SQLiteCpp/Database.h>
 #include <cerrno>
 #include <gameplay.h>
 #include <optional>
@@ -12,6 +13,9 @@
 #include <sys/poll.h>
 #include <termios.h>
 #include <unistd.h>
+#include <chrono>
+
+using Timestamp = std::chrono::time_point<std::chrono::steady_clock>;
 
 bool char_is_non_eot_control_code(char c) {
   if (c == 3 || c == 4) {
@@ -176,12 +180,17 @@ ExcerptLines split_excerpt(RawTerminal& terminal, std::string_view excerpt) {
   return out;
 }
 
-void run_fasttype_session(std::string_view excerpt, RawTerminal& terminal) {
+void run_fasttype_session(const TextEntry& entry, RawTerminal& terminal) {
   std::string wrong{};
   wrong.reserve(15);
 
+  std::string_view excerpt{ entry.text };
+  int correct_character_count{};
+  int incorrect_character_count{};
   size_t current_idx{ 0 };
   bool early_exit{ false };
+  Timestamp start;
+
   while (current_idx < excerpt.size() && !early_exit) {
     ExcerptLines lines{ split_excerpt(terminal, excerpt) };
     Display::render_screen_from_excerpt(terminal, lines, current_idx, wrong);
@@ -209,10 +218,27 @@ void run_fasttype_session(std::string_view excerpt, RawTerminal& terminal) {
     default:
       if (present_mistake || current_char != *input) {
         wrong.push_back(*input);
+        ++incorrect_character_count;
       } else {
         ++current_idx;
+        ++correct_character_count;
       }
     }
+    if (current_idx == 1) {
+      start = std::chrono::steady_clock::now();
+    }
+  }
+  Timestamp end{ std::chrono::steady_clock::now() };
+  int duration_ms{ static_cast<int>(
+      std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count()
+  ) };
+
+  if (!early_exit) {
+    double words_per_min{ wpm(entry.word_count, duration_ms) };
+    double accuracy{ static_cast<double>(correct_character_count) /
+                     (correct_character_count + incorrect_character_count) };
+
+    write_run_to_database(entry.id, words_per_min, accuracy, duration_ms);
   }
 }
 
