@@ -57,6 +57,7 @@ public:
   );
 
   Canvas sub(const Rect& r) const;
+  void cursor_to(int x, int y, bool visible = true);
 };
 
 int centered_start(int outer_size, int inner_size);

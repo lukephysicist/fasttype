@@ -62,18 +62,24 @@ void render_screen_from_excerpt(
       const int y{ static_cast<int>(line_idx) };
       if (excerpt_idx < current_idx) {
         excerpt_text_box.put(x, y, correct_char(line[char_idx]));
-      } else if (
+      }
+      else if (
           !wrong_characters.empty() &&
           excerpt_idx < current_idx + wrong_characters.size()
       ) {
         excerpt_text_box.put(x, y, incorrect_char(line[char_idx]));
-      } else {
+      }
+      else {
         excerpt_text_box.put(x, y, default_char(line[char_idx]));
       }
       ++excerpt_idx;
     }
     ++excerpt_idx;
   }
+
+  int cursor_x{ (static_cast<int>(current_idx) % terminal.width()) + 1 };
+  int cursor_y{ (static_cast<int>(current_idx) / terminal.width()) + 1 };
+  terminal.render_cursor_location(cursor_x, cursor_y);
 }
 
 void render_excerpt_creation_screen(
@@ -90,7 +96,8 @@ void render_excerpt_creation_screen(
   }
 }
 
-void render_menu(Canvas& canvas, int selected_menu_item) {
+void render_menu(RawTerminal& terminal, int selected_menu_item) {
+  Canvas canvas{ terminal.canvas() };
 
   int y_level{ static_cast<int>(
       centered_start(canvas.height(), App::menu_selection_items.size())
@@ -109,6 +116,7 @@ void render_menu(Canvas& canvas, int selected_menu_item) {
     canvas.text_centered(y_level, text_line, color);
     ++y_level;
   }
+  terminal.render_cursor_invisible();
 }
 
 } // namespace Display

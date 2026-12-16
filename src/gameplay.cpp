@@ -1,11 +1,9 @@
-#include "Canvas.h"
 #include "RawTerminal.h"
 #include "constants.h"
 #include "data.h"
 #include "render.h"
 #include "resize.h"
 #include <SQLiteCpp/Database.h>
-#include <cerrno>
 #include <gameplay.h>
 #include <optional>
 #include <poll.h>
@@ -93,8 +91,7 @@ App::MenuSelection run_menu_selection(RawTerminal& terminal) {
   bool break_loop{ false };
 
   while (!break_loop) {
-    Canvas c{ terminal.canvas() };
-    Display::render_menu(c, selected_menu_item);
+    Display::render_menu(terminal, selected_menu_item);
     terminal.display();
     std::optional<char> input{ get_single_input() };
     if (!input) {
@@ -105,14 +102,16 @@ App::MenuSelection run_menu_selection(RawTerminal& terminal) {
     case 'k':
       if (selected_menu_item == 0) {
         selected_menu_item = App::menu_selection_items.size() - 1;
-      } else {
+      }
+      else {
         --selected_menu_item;
       }
       break;
     case 'j':
       if (selected_menu_item == App::menu_selection_items.size() - 1) {
         selected_menu_item = 0;
-      } else {
+      }
+      else {
         ++selected_menu_item;
       }
       break;
@@ -208,7 +207,8 @@ void run_fasttype_session(const TextEntry& entry, RawTerminal& terminal) {
     case App::Constants::BACKSPACE:
       if (present_mistake) {
         wrong.pop_back();
-      } else if (current_idx != 0) {
+      }
+      else if (current_idx != 0) {
         --current_idx;
       }
       break;
@@ -219,7 +219,8 @@ void run_fasttype_session(const TextEntry& entry, RawTerminal& terminal) {
       if (present_mistake || current_char != *input) {
         wrong.push_back(*input);
         ++incorrect_character_count;
-      } else {
+      }
+      else {
         ++current_idx;
         ++correct_character_count;
       }

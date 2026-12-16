@@ -21,7 +21,7 @@ void render_screen_from_excerpt(
 
 void render_excerpt_creation_screen(RawTerminal& terminal, ExcerptLines& lines);
 
-void render_menu(Canvas& canvas, int selected_menu_item);
+void render_menu(RawTerminal& terminal, int selected_menu_item);
 
 void render_empty_line(RawTerminal& terminal);
 void render_empty_to_next_line(RawTerminal& terminal);

@@ -2,22 +2,23 @@ project := "fasttype"
 db := "fasttype.db"
 
 
-config target="debug":
-    cmake -S . -B "build-{{target}}" \
+config target="Debug":
+    cmake -S . -B "build-{{lowercase(target)}}" \
     -G Ninja \
     -DCMAKE_BUILD_TYPE={{target}} \
     -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
     -DCMAKE_C_COMPILER="gcc-16" \
     -DCMAKE_CXX_COMPILER="g++-16" \
 
-    ln -sfn "build-{{target}}/compile_commands.json" compile_commands.json
+    ln -sfn "build-{{lowercase(target)}}/compile_commands.json" compile_commands.json
 
-build target="debug":
-    cmake --build "build-{{target}}"
+build target="Debug":
+    dirname := if {{target}} == "Debug" {"debug"} else {"release"}
+    cmake --build "build-{{lowercase(target)}}"
 
 
-run target="debug": (build target)
-    "./build-{{target}}/fasttype"
+run target="Debug": (build target)
+    "./build-{{lowercase(target)}}/fasttype"
 
 
 query-db:

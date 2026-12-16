@@ -52,9 +52,16 @@ void RawTerminal::refresh_dims() {
   std::cout << "\e[2J\x1b[H";
 }
 
+void RawTerminal::render_cursor_location(int x, int y) {
+  _cursor_post_display_config.cursor_visibility = true;
+  _cursor_post_display_config.cursor_x = x;
+  _cursor_post_display_config.cursor_y = y;
+}
+
 void RawTerminal::display() {
   std::string out{};
   out.reserve(8192);
+  out += "\e[;H";
 
   int text_color{};
   int background_color{};
@@ -76,10 +83,19 @@ void RawTerminal::display() {
     last_row = row;
     last_col = col;
   }
-
-  std::cout << out << "\e[0m" << std::flush;
   std::swap(_front, _back);
   _back.clear();
+
+  std::cout << out << "\e[" << _cursor_post_display_config.cursor_x << ';'
+            << _cursor_post_display_config.cursor_y << 'H';
+
+  if (_cursor_post_display_config.cursor_visibility) {
+    std::cout << "\e[?25h";
+  }
+  else {
+    std::cout << "\033[?25l";
+  }
+  std::cout << "\e[0m" << std::flush;
 }
 
 void append_to_string(
@@ -104,14 +120,17 @@ std::string to_utf8(char32_t cp) {
   result.reserve(10);
   if (cp < 0x80) {
     result += static_cast<char>(cp);
-  } else if (cp < 0x800) {
+  }
+  else if (cp < 0x800) {
     result += static_cast<char>(0xC0 | (cp >> 6));
     result += static_cast<char>(0x80 | (cp & 0x3F));
-  } else if (cp < 0x10000) {
+  }
+  else if (cp < 0x10000) {
     result += static_cast<char>(0xE0 | (cp >> 12));
     result += static_cast<char>(0x80 | ((cp >> 6) & 0x3F));
     result += static_cast<char>(0x80 | (cp & 0x3F));
-  } else {
+  }
+  else {
     result += static_cast<char>(0xF0 | (cp >> 18));
     result += static_cast<char>(0x80 | ((cp >> 12) & 0x3F));
     result += static_cast<char>(0x80 | ((cp >> 6) & 0x3F));
