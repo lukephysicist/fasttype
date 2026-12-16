@@ -13,7 +13,6 @@ config target="Debug":
     ln -sfn "build-{{lowercase(target)}}/compile_commands.json" compile_commands.json
 
 build target="Debug":
-    dirname := if {{target}} == "Debug" {"debug"} else {"release"}
     cmake --build "build-{{lowercase(target)}}"
 
 
@@ -23,3 +22,6 @@ run target="Debug": (build target)
 
 query-db:
     sqlite3 "$HOME/.local/share/{{project}}/{{db}}"
+
+debug debugger="gdb": (build "Debug")
+    {{debugger}} "./build-debug/fasttype"

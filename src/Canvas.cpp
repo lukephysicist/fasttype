@@ -95,6 +95,13 @@ void Canvas::box(int foreground, int background) {
       TerminalChar{ U'╯', foreground, background });
 }
 
+Coordinate Canvas::to_abs(Coordinate c) {
+  return Coordinate{
+    c.x + _abs_bounds.x,
+    c.y + _abs_bounds.y,
+  };
+}
+
 int centered_start(int outer_size, int inner_size) {
   return outer_size > inner_size ? (outer_size - inner_size) / 2 : 0;
 }

@@ -28,7 +28,7 @@ int main() {
       switch (selection) {
         using enum App::MenuSelection;
       case fasttype:
-        run_fasttype_session(random_excerpt_from_db(data_directory), terminal);
+        run_fasttype_session(random_excerpt_from_db(), terminal);
         break;
       case enter_excerpt:
         run_enter_excerpt(terminal);

@@ -17,6 +17,7 @@ static constexpr int DARK_HIGHLIGHT_COLOR{ 12 };
 
 static constexpr int EXCERPT_BOX_PADDING{ 1 };
 static constexpr double EXCERPT_BOX_PCT_OF_SCREEN{ .40 };
+static constexpr int STATLINE_LEFT_PADDING{ 10 };
 
 } // namespace Constants
 

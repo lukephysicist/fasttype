@@ -17,6 +17,11 @@ std::filesystem::path data_dir() {
   return std::filesystem::path();
 }
 
+SQLite::Database get_db() {
+  return SQLite::Database{ (data_dir() / "fasttype.db").string(),
+                           SQLite::OPEN_READWRITE };
+}
+
 SQLite::Database init_db(const std::filesystem::path& data_dir) {
   SQLite::Database db{ (data_dir / "fasttype.db").string(),
                        SQLite::OPEN_READWRITE | SQLite::OPEN_CREATE };
@@ -99,8 +104,7 @@ double wpm(int word_count, int duration_ms) {
 void write_run_to_database(
     int entry_id, double wpm, double accuracy, int duration_ms
 ) {
-  SQLite::Database db{ (data_dir() / "fasttype.db").string(),
-                       SQLite::OPEN_READWRITE | SQLite::OPEN_CREATE };
+  SQLite::Database db{ get_db() };
 
   constexpr std::string_view sql{ "INSERT INTO runs (entry_id, "
                                   "wpm, accuracy, duration_ms) "
@@ -124,9 +128,8 @@ std::chrono::sys_seconds parse_sqlite_timestamp(
   return time_point;
 }
 
-TextEntry random_excerpt_from_db(const std::filesystem::path& data_dir) {
-  SQLite::Database db{ (data_dir / "fasttype.db").string(),
-                       SQLite::OPEN_READONLY };
+TextEntry random_excerpt_from_db() {
+  SQLite::Database db{ get_db() };
 
   SQLite::Statement query{ db,
                            "SELECT id, word_count, text, ingest_ts from "
@@ -142,4 +145,27 @@ TextEntry random_excerpt_from_db(const std::filesystem::path& data_dir) {
   }
 
   return TextEntry{};
+}
+
+PlayerStatline get_player_stats() {
+  SQLite::Database db{ get_db() };
+  constexpr std::string_view SQL{ "SELECT AVG(wpm), AVG(accuracy) FROM ("
+                                  "  SELECT wpm, accuracy FROM runs "
+                                  "  ORDER BY finished_ts DESC LIMIT 15"
+                                  ");" };
+
+  SQLite::Statement query{ db, SQL.data() };
+  query.exec();
+
+  PlayerStatline stats{};
+
+  if (query.executeStep()) {
+    double db_wpm{ (query.getColumn(0)) };
+    double db_accuracy{ (query.getColumn(1)) };
+
+    stats.average_wpm = std::format("{:.2f}", db_wpm);
+    stats.average_accuracy = std::format("{:.2f}", db_accuracy);
+  }
+
+  return stats;
 }

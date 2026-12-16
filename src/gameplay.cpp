@@ -102,16 +102,14 @@ App::MenuSelection run_menu_selection(RawTerminal& terminal) {
     case 'k':
       if (selected_menu_item == 0) {
         selected_menu_item = App::menu_selection_items.size() - 1;
-      }
-      else {
+      } else {
         --selected_menu_item;
       }
       break;
     case 'j':
       if (selected_menu_item == App::menu_selection_items.size() - 1) {
         selected_menu_item = 0;
-      }
-      else {
+      } else {
         ++selected_menu_item;
       }
       break;
@@ -137,7 +135,7 @@ ExcerptLines split_excerpt(RawTerminal& terminal, std::string_view excerpt) {
   }
   const size_t max_width{ static_cast<size_t>(usable) };
 
-  std::string line;
+  std::string line{};
   line.reserve(max_width);
 
   size_t pos{ 0 };
@@ -207,8 +205,7 @@ void run_fasttype_session(const TextEntry& entry, RawTerminal& terminal) {
     case App::Constants::BACKSPACE:
       if (present_mistake) {
         wrong.pop_back();
-      }
-      else if (current_idx != 0) {
+      } else if (current_idx != 0) {
         --current_idx;
       }
       break;
@@ -219,8 +216,7 @@ void run_fasttype_session(const TextEntry& entry, RawTerminal& terminal) {
       if (present_mistake || current_char != *input) {
         wrong.push_back(*input);
         ++incorrect_character_count;
-      }
-      else {
+      } else {
         ++current_idx;
         ++correct_character_count;
       }

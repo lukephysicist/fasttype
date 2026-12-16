@@ -5,6 +5,11 @@
 #include <filesystem>
 #include "constants.h"
 
+struct PlayerStatline {
+  std::string average_wpm{ "Unknown" };
+  std::string average_accuracy{ "Unknown" };
+};
+
 struct TextEntry {
   static constexpr int DEFAULT_ENTRY_ID{ 0 };
 
@@ -26,6 +31,7 @@ struct Run {
 
 std::filesystem::path data_dir();
 SQLite::Database init_db(const std::filesystem::path&);
+SQLite::Database get_db();
 
 double wpm(int word_count, int duration_ms);
 
@@ -34,5 +40,6 @@ void write_excerpt_to_db(const std::string&);
 void write_run_to_database(
     int entry_id, double wpm, double accuracy, int duration_ms
 );
+PlayerStatline get_player_stats();
 std::chrono::sys_seconds parse_sqlite_timestamp(const std::string&);
-TextEntry random_excerpt_from_db(const std::filesystem::path&);
+TextEntry random_excerpt_from_db();

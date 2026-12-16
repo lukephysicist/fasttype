@@ -25,6 +25,10 @@ struct Rect {
   int x, y, w, h;
 };
 
+struct Coordinate {
+  int x, y;
+};
+
 class Canvas {
   std::vector<TerminalChar>& _buffer;
   int _screen_width;
@@ -57,7 +61,7 @@ public:
   );
 
   Canvas sub(const Rect& r) const;
-  void cursor_to(int x, int y, bool visible = true);
+  Coordinate to_abs(Coordinate);
 };
 
 int centered_start(int outer_size, int inner_size);
