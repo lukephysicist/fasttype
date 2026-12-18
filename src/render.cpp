@@ -139,7 +139,7 @@ void render_menu(RawTerminal& terminal, int selected_menu_item) {
   // ) };
   // canvas.text(Constants::STATLINE_LEFT_PADDING, bottom_y, stat_display);
   //
-  terminal.render_cursor_invisible();
+  // terminal.render_cursor_invisible();
 }
 
 } // namespace Display
