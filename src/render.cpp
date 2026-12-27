@@ -109,7 +109,9 @@ void render_excerpt_creation_screen(
   }
 }
 
-void render_menu(RawTerminal& terminal, int selected_menu_item) {
+void render_menu(
+    RawTerminal& terminal, int selected_menu_item, std::string_view stat_display
+) {
   Canvas canvas{ terminal.canvas() };
 
   int y_level{ static_cast<int>(
@@ -130,16 +132,10 @@ void render_menu(RawTerminal& terminal, int selected_menu_item) {
     ++y_level;
   }
 
-  // const int bottom_y{ canvas.height() };
-  // PlayerStatline stats{ get_player_stats() };
-  // const std::string stat_display{ std::format(
-  //     "Average Accuracy: {}  Average WPM:{}",
-  //     stats.average_accuracy,
-  //     stats.average_wpm
-  // ) };
-  // canvas.text(Constants::STATLINE_LEFT_PADDING, bottom_y, stat_display);
-  //
-  // terminal.render_cursor_invisible();
+  const int bottom_y{ canvas.height() - 1 };
+  canvas.text(Constants::STATLINE_LEFT_PADDING, bottom_y, stat_display);
+
+  terminal.render_cursor_invisible();
 }
 
 } // namespace Display

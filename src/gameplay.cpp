@@ -90,8 +90,15 @@ App::MenuSelection run_menu_selection(RawTerminal& terminal) {
   int selected_menu_item{ 0 };
   bool break_loop{ false };
 
+  PlayerStatline stats{ get_player_stats() };
+  const std::string stat_display{ std::format(
+      "Average Accuracy: {}  Average WPM: {}",
+      stats.average_accuracy,
+      stats.average_wpm
+  ) };
+
   while (!break_loop) {
-    Display::render_menu(terminal, selected_menu_item);
+    Display::render_menu(terminal, selected_menu_item, stat_display);
     terminal.display();
     std::optional<char> input{ get_single_input() };
     if (!input) {

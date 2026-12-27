@@ -155,8 +155,6 @@ PlayerStatline get_player_stats() {
                                   ");" };
 
   SQLite::Statement query{ db, SQL.data() };
-  query.exec();
-
   PlayerStatline stats{};
 
   if (query.executeStep()) {

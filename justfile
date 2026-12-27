@@ -7,6 +7,7 @@ config target="Debug":
     -G Ninja \
     -DCMAKE_BUILD_TYPE={{target}} \
     -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+    -DCMAKE_CXX_FLAGS_DEBUG="-g" \
     -DCMAKE_C_COMPILER="gcc-16" \
     -DCMAKE_CXX_COMPILER="g++-16" \
 
