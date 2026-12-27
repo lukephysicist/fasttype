@@ -72,7 +72,8 @@ void render_screen_from_excerpt(
         excerpt_text_box.put(x, y, default_char(line[char_idx]));
       }
 
-      if (excerpt_idx == current_idx) {
+      size_t cursor_pos_idx{ current_idx + wrong_characters.size() };
+      if (excerpt_idx == cursor_pos_idx) {
         Coordinate term_abs{ excerpt_text_box.to_abs({ x, y }) };
         terminal.render_cursor_location(term_abs.x, term_abs.y);
       }
